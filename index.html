@@ -12,54 +12,52 @@ body {
     background: #fdf6e3;
     color: #333;
 }
-h1 {
-    font-size: 24px;
-    margin-bottom: 10px;
-}
-h2 {
-    font-size: 20px;
-    margin: 5px 0 20px 0;
-    font-weight: normal;
-}
-.soundwave {
-    width: 80%;
-    max-width: 400px;
-    margin: 0 auto 20px auto;
-}
-.audio-player {
-    margin-top: 20px;
-    background: #fff3e0;
-    border-radius: 8px;
-    padding: 10px;
-    display: inline-block;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
-}
+h1 { font-size: 24px; margin-bottom: 10px; }
+h2 { font-size: 20px; margin: 5px 0 20px 0; font-weight: normal; }
+.soundwave { width: 80%; max-width: 400px; margin: 0 auto 20px auto; }
+.audio-player { margin-top: 20px; background: #fff3e0; border-radius: 8px; padding: 10px; display: inline-block; box-shadow: 0 2px 5px rgba(0,0,0,0.15); }
 </style>
 </head>
 <body>
 
 <!-- Soundwave Image -->
-<img id="waveform" class="soundwave" src="" alt="Soundwave">
+<img id="waveform" class="soundwave" src="waveform/sample.png" alt="Soundwave">
 
 <h1>Your Special Message</h1>
-<h2 id="messageText"></h2>
+<h2 id="messageText">Scan the QR to hear it!</h2>
 
 <div class="audio-player">
     <audio id="player" controls autoplay>
-        <source id="audioSource" src="" type="audio/mpeg">
+        <source id="audioSource" src="audio/sample.mp3" type="audio/mpeg">
         Your browser does not support the audio element.
     </audio>
 </div>
 
 <script>
+// Read URL parameters
 const params = new URLSearchParams(window.location.search);
-const file = params.get("file");  // e.g., audio/jack_2026.mp3
+const file = params.get("file");  // audio or video file path
 const message = params.get("msg"); // optional custom message
 const waveform = params.get("wave"); // optional custom waveform image
 
 if(file){
-    document.getElementById("audioSource").src = file;
-    document.getElementById("player").load();
+    const ext = file.split('.').pop().toLowerCase();
+    const container = document.getElementById("player").parentElement;
+    container.innerHTML = '';
+
+    if(ext === 'mp3'){
+        container.innerHTML = `<audio controls autoplay>
+                                   <source src="${file}" type="audio/mpeg">
+                                   Your browser does not support audio.
+                               </audio>`;
+    } else if(ext === 'mp4'){
+        container.innerHTML = `<video controls autoplay width="320">
+                                   <source src="${file}" type="video/mp4">
+                                   Your browser does not support video.
+                               </video>`;
+    } else {
+        container.innerHTML = "<p>Unsupported file type.</p>";
+    }
 }
 
 if(message){
@@ -68,9 +66,6 @@ if(message){
 
 if(waveform){
     document.getElementById("waveform").src = waveform;
-} else {
-    // default placeholder waveform
-    document.getElementById("waveform").src = "https://i.imgur.com/NvXJcSx.png";
 }
 </script>
 
